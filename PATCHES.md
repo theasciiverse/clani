@@ -121,3 +121,10 @@ Changes for it, under `_WIN32`:
 - `src/widdershins.cpp`: the size comes from curses (`COLS`, `LINES`)
   instead of `TIOCGWINSZ`, and a size that changed is taken as a resize,
   in place of SIGWINCH.
+
+- **macOS archives carried over.** The macOS archives in v2024.03.02-av.3 are the ones
+  from v2024.03.02-av.2, unchanged: this release changed nothing the Mac build compiles
+  (Windows-only code, behind `_WIN32`), and GitHub's Mac runners were
+  oversubscribed. The workflow's `macos` job is off (`if: ${{ false }}`)
+  and `macos-carry` downloads them instead; remove the `if` to build them
+  again.
