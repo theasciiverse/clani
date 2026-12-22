@@ -7,7 +7,11 @@
 #include <widdershins.h>
 #include <atomic>
 #include <cstdio>
+#ifndef _WIN32
 #include <sys/ioctl.h>
+#else
+#include <curses.h>	// Asciiverse: COLS and LINES for the size
+#endif
 
 // set by a key press during the animation, or by a signal (main.cpp)
 extern std::atomic<bool> quit;
@@ -68,14 +72,29 @@ namespace CliAniHury {
     }
 
     void performResize(CliView* view) {
-
+#ifdef _WIN32
+        // Asciiverse: no TIOCGWINSZ on Windows; curses has the console's
+        // size, kept current when a resize arrives as KEY_RESIZE
+        view->updateTermSize(COLS, LINES);
+#else
         struct winsize size;
         if(ioctl(0, TIOCGWINSZ, (char *) &size) < 0)
             ; // TODO: Handle error message or such
         view->updateTermSize(size.ws_col, size.ws_row);
+#endif
     }
 
     void Widdershins::runFrame(int time) {
+
+#ifdef _WIN32
+        // no SIGWINCH on Windows: a size curses has changed is a resize
+        static int applied_cols = -1, applied_lines = -1;
+        if (COLS != applied_cols || LINES != applied_lines) {
+            applied_cols = COLS;
+            applied_lines = LINES;
+            resizeTriggered = true;
+        }
+#endif
 
         if (resizeTriggered) {
             // once per resize (upstream resized on every frame after the first)

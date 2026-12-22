@@ -18,9 +18,11 @@ std::atomic<bool> quit(false);
 CliAniHury::Widdershins* ctrl;
 
 void got_signal(int signum) {
+#ifdef SIGWINCH
     if (signum == SIGWINCH)
         ctrl->scheduleResize();
     else
+#endif
         quit.store(true);
 }
 
@@ -86,6 +88,13 @@ static int lookup(const char *value, const char *const *names, int count) {
             i++;
         }
 
+#ifdef _WIN32
+        // Asciiverse: Windows has neither sigaction nor SIGHUP and SIGWINCH;
+        // Ctrl+C still ends the run, and a resize comes through curses
+        // (Widdershins::runFrame)
+        signal(SIGINT, got_signal);
+        signal(SIGTERM, got_signal);
+#else
         struct sigaction sigInt;
         // Binding Ctrl+C to got_signal() for normal shutdown
         sigInt.sa_handler = got_signal;
@@ -96,6 +105,7 @@ static int lookup(const char *value, const char *const *names, int count) {
         sigaction(SIGTERM, &sigInt, NULL);
         sigaction(SIGHUP, &sigInt, NULL);
         sigaction(SIGWINCH, &sigInt, NULL);
+#endif
 
         CliAniHury::CliView hr_view;
         ctrl = new CliAniHury::Widdershins();

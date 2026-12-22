@@ -78,8 +78,7 @@ says "License: GNU GPLv3"; nothing offers "any later version".
   (`*-av.*`). macOS links ncurses 6.5 statically, built in the workflow
   for each architecture and reading the system's terminfo: the system's
   `libmenu` exports no symbols at all (its SDK stub lists none), so the
-  menu cannot link against it. No Windows build: POSIX signals and `ioctl`, and PDCurses
-  has no menu library.
+  menu cannot link against it. Windows: see "Windows" below.
 - `asciiverse/record-preview.sh`, `asciiverse/clani.cast`: the catalog
   preview, 100x30, 25 s of `clani -f voronoi -s 2026` (hub's
   `castrec.py`).
@@ -101,3 +100,24 @@ run here.
 - **How to play it, at the top of README.md.** A short note on installing and
   starting it with av, or from a release archive; the original text follows
   unchanged.
+
+## Windows
+
+Windows x64 (`x86_64-pc-windows-gnu`) and ARM64 (`aarch64-pc-windows-gnu`),
+added 2026-12-22: `clani.exe` at the top of the zip. Built by
+`asciiverse/build-windows.sh` in MSYS2 with clang++ (UCRT64 on
+`windows-2025`, CLANGARM64 on `windows-11-arm`) from the sources CMake
+builds clani from, against MSYS2's own ncurses (`libncursesw`,
+`libmenuw`), linked statically: it draws in the Windows console through
+ncurses' Windows driver, and has the menu library PDCurses lacks. The
+program needs only Windows' own DLLs. `<cstdlib>` is included first on
+the command line, since MinGW's headers do not bring in `rand()` the way
+glibc's do.
+
+Changes for it, under `_WIN32`:
+
+- `src/main.cpp`: Ctrl+C and SIGTERM end the run through `signal()`;
+  Windows has no `sigaction()`, SIGHUP or SIGWINCH.
+- `src/widdershins.cpp`: the size comes from curses (`COLS`, `LINES`)
+  instead of `TIOCGWINSZ`, and a size that changed is taken as a resize,
+  in place of SIGWINCH.
