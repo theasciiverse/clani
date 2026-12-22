@@ -66,9 +66,9 @@ jobs:
         include:
           - { target: x86_64-apple-darwin, arch: x86_64 }
           - { target: aarch64-apple-darwin, arch: arm64 }
-    # Intel runner for both: the arm64 ones were often not available,
-    # and the build crosses to either architecture there
-    runs-on: macos-15-intel
+    # arm64 runner: configure runs what it builds, and x86_64 programs
+    # run there under Rosetta, where arm64 ones do not run on Intel
+    runs-on: macos-15
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
